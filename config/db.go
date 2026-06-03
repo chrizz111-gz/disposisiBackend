@@ -7,7 +7,6 @@ import (
 	"time"
 
 	"github.com/joho/godotenv"
-	"github.com/fiorelln/disposisi/models"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )
@@ -32,7 +31,7 @@ func ConnectDB() {
 
 	sslmode := os.Getenv("DB_SSLMODE")
 	if sslmode == "" {
-		sslmode = "disable" 
+		sslmode = "disable"
 	}
 
 	dsn := fmt.Sprintf(
@@ -46,16 +45,6 @@ func ConnectDB() {
 		log.Fatal("Gagal terhubung ke database:", err)
 	}
 
-	if err := DB.AutoMigrate(
-		&models.User{},
-		&models.Jabatan{},
-		&models.UserJabatan{},
-		&models.OTP{},
-		&models.Surat{},
-		&models.Disposisi{},
-	); err != nil {
-		log.Fatal("AutoMigrate gagal:", err)
-	}
 	sqlDB, err := DB.DB()
 	if err != nil {
 		log.Fatal("Gagal ambil sql.DB:", err)

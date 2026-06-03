@@ -220,9 +220,9 @@ func ForgotPassword(c *gin.Context) {
 	var total int64
 
 	config.DB.
-	Model(&models.OTP{}).
-	Where("user_id = ? AND created_at > ?", user.ID, time.Now().Add(-25*time.Minute)).
-	Count(&total)
+		Model(&models.OTP{}).
+		Where("user_id = ? AND created_at > ?", user.ID, time.Now().Add(-25*time.Minute)).
+		Count(&total)
 
 	if total >= 5 {
 		c.JSON(429, gin.H{
@@ -255,7 +255,7 @@ func ForgotPassword(c *gin.Context) {
 			user.Email,
 		},
 		"subject": "Reset Password OTP",
-		"html": "<h1>Kode OTP Kamu: " + otpCode + "</h1>",
+		"html":    "<h1>Kode OTP Kamu: " + otpCode + "</h1>",
 	}
 
 	jsonPayload, _ := json.Marshal(payload)
@@ -420,5 +420,47 @@ func ResetPassword(c *gin.Context) {
 
 	c.JSON(200, gin.H{
 		"message": "Password berhasil direset",
+	})
+}
+
+func SeedAdmin(c *gin.Context) {
+
+	var count int64
+
+	// cek apakah admin sudah ada
+	config.DB.Model(&models.User{}).
+		Where("email = ?", "dummy_admin@gmail.com").
+		Count(&count)
+
+	if count > 0 {
+		c.JSON(200, gin.H{
+			"message": "admin sudah ada",
+		})
+		return
+	}
+
+	// hash password
+	hashed, _ := helpers.HashPassword("Admin123")
+
+	// buat user admin
+	admin := models.User{
+		Name:     "Dummy Admin",
+		Email:    "dummy_admin@gmail.com",
+		Password: hashed,
+	}
+
+	config.DB.Create(&admin)
+
+	// 🔥 MASUKKAN KE JABATAN ADMIN (PENTING)
+	userJabatan := models.UserJabatan{
+		UserID:    admin.ID,
+		JabatanID: 1, // ⚠️ pastikan 1 = Admin di tabel jabatan
+		IsPrimary: true,
+	}
+
+	config.DB.Create(&userJabatan)
+
+	c.JSON(200, gin.H{
+		"message": "admin berhasil dibuat",
 	})
 }

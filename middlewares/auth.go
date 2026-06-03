@@ -10,6 +10,12 @@ import (
 
 func AuthMiddleware() gin.HandlerFunc {
 	return func(c *gin.Context) {
+
+		if c.Request.URL.Path == "/seed-admin" {
+			c.Next()
+			return
+		}
+
 		authHeader := c.GetHeader("Authorization")
 
 		if authHeader == "" {
@@ -60,6 +66,13 @@ func AuthMiddleware() gin.HandlerFunc {
 
 		c.Set("user_id", uint(userID))
 		c.Set("roles", roles)
+
+		// Set role tunggal sebagai string lowercase untuk kemudahan pengecekan
+		if len(roles) > 0 {
+			if roleStr, ok := roles[0].(string); ok {
+				c.Set("role", strings.ToLower(roleStr))
+			}
+		}
 
 		c.Next()
 	}

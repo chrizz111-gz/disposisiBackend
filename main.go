@@ -27,6 +27,9 @@ func main() {
 		AllowOrigins: []string{
 			"http://127.0.0.1:5500",
 			"http://localhost:5500",
+			"http://127.0.0.1:5501", // 🔥 TAMBAHKAN INI
+			"http://localhost:5501", // 🔥 SEKALIAN INI
+
 		},
 		AllowMethods: []string{
 			"GET",
@@ -43,6 +46,12 @@ func main() {
 	}))
 
 	routes.SetupRoutes(r)
+
+	r.GET("/uploads/*filepath", func(c *gin.Context) {
+		filePath := c.Param("filepath")
+		c.Header("Content-Disposition", "inline")
+		c.File("./uploads" + filePath)
+	})
 
 	r.Run(":7000")
 }
